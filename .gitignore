@@ -1,0 +1,22 @@
+# Python / Django
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+backend/.env
+backend/staticfiles/
+backend/media/
+
+# Node / Frontend
+node_modules/
+frontend/.env
+frontend/dist/
+
+# SAST / DAST / Logs / Keys
+.scannerwork/
+*.log
+*.pem
+*.key
+docs/evidencias/*.html
+docs/evidencias/*.json
