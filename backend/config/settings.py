@@ -95,6 +95,25 @@ if DB_ENGINE == "sqlite":
         }
     }
 else:
+    def obtener_clave_bd() -> str:
+        """Clave de PostgreSQL.
+
+        En AWS: RDS genera la clave y la guarda en Secrets Manager (DB_SECRET_ARN).
+        Django la lee al iniciar usando el rol IAM de la EC2, sin llaves ni clave en .env.
+        En local: se usa DB_PASSWORD del .env.
+        """
+        secret_arn = os.environ.get("DB_SECRET_ARN", "").strip()
+        if not secret_arn:
+            return os.environ.get("DB_PASSWORD", "")
+        import json
+
+        import boto3
+
+        region = secret_arn.split(":")[3]
+        cliente = boto3.client("secretsmanager", region_name=region)
+        secreto = cliente.get_secret_value(SecretId=secret_arn)
+        return json.loads(secreto["SecretString"])["password"]
+
     db_host = os.environ.get("DB_HOST", "localhost")
     db_sslmode = os.environ.get("DB_SSLMODE", "").strip()
     pg_options = {}
@@ -108,7 +127,7 @@ else:
             "ENGINE": "django.db.backends.postgresql",
             "NAME": os.environ.get("DB_NAME", "buildcorp"),
             "USER": os.environ.get("DB_USER", "buildcorp_admin"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+            "PASSWORD": obtener_clave_bd(),
             "HOST": db_host,
             "PORT": os.environ.get("DB_PORT", "5432"),
             "CONN_MAX_AGE": 60,
